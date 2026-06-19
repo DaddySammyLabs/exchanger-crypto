@@ -1,0 +1,135 @@
+<script >
+// const libConvert = "https://github.com/coinconvert/crypto-convert"
+// npm i crypto-convert
+// import CryptoConvert from 'crypto-convert';
+// const CryptoConvert = require("crypto-convert").default;
+// src='https://coinconvert.net/assets/js/crypto-convert.min.js'>
+
+// const convert = new CryptoConvert(/*options?*/);
+// (async function(){
+
+// 	await convert.ready(); //Wait for the initial cache to load
+	
+// 	convert.BTC.USD(1);
+// 	convert.ETH.JPY(255);
+// 	convert.LINK.LTC(5);
+// 	convert.USD.CRO(100.1256);
+
+// 	//... convert any pair
+// 	// prices are automatically updated on background
+// })();
+
+
+import Input from './components/Input.vue';
+import Selector from './components/Selector.vue';
+import CryptoConvert from 'crypto-convert';
+
+const convert = new CryptoConvert();
+
+export default {
+  components: { Input, Selector, }, 
+  data() {
+    return {
+      amount: 0,
+      cryptoFirst: '',
+      cryptoSecond: '',
+      errorText: '',
+      result: 0, 
+    }
+    
+  },
+  methods: {
+    changeAmount(val) {
+      this.amount = val
+    },
+    setCryptoFirst(val) {
+      this.cryptoFirst = val
+    },
+    setCryptoSecond(val) {
+      this.cryptoSecond = val
+    },
+    async convert() {
+      if(this.amount <= 0) {
+        this.errorText = "Zero, are you serious?";
+        return;
+      } else if(this.cryptoFirst == '' || this.cryptoSecond == '') {
+        this.errorText = "Specify the currency.";
+        return;
+      } else if(this.cryptoFirst == this.cryptoSecond) {
+        this.errorText = "Oh boy, what wrong with you?";
+        return;
+      } 
+      this.errorText = '';
+
+      await convert.ready();
+      // 1st way 
+      // if(this.cryptoFirst == 'BTC' && this.cryptoSecond == 'ETH')
+      //   this.result = convert.BTC.ETH(this.amount);
+      // else if(this.cryptoFirst == 'BTC' && this.cryptoSecond == 'USDT')
+      //   this.result = convert.BTC.USDT(this.amount);
+      // else if(this.cryptoFirst == 'ETH' && this.cryptoSecond == 'BTC')
+      //   this.result = convert.ETH.BTC(this.amount);
+      // else if(this.cryptoFirst == 'ETH' && this.cryptoSecond == 'USDT')
+      //   this.result = convert.ETH.USDT(this.amount);
+      // else if(this.cryptoFirst == 'USDT' && this.cryptoSecond == 'BTC')
+      //   this.result = convert.USDT.BTC(this.amount);
+      // else if(this.cryptoFirst == 'USDT' && this.cryptoSecond == 'ETH')
+      //   this.result = convert.USDT.ETH(this.amount);
+
+      this.result = convert?.[this.cryptoFirst]?.[this.cryptoSecond]?.(this.amount);
+      
+    }
+  },
+
+}
+
+</script>
+
+<template>
+    <div class="main-app">
+      <h1>CRYPTO</h1>
+    </div>
+
+    <Input :changeAmount="changeAmount" :convert="convert"/>
+    <div class="result-block">
+      <p v-if="errorText != ''" className="error-text">{{ errorText }}</p>
+      <p v-if="result != 0" className="result-text">{{ result }}</p>
+    </div>
+
+    <div className="selectors">
+      <Selector :setCrypto="setCryptoFirst"/>
+      <Selector :setCrypto="setCryptoSecond"/>
+    </div>
+
+</template>
+
+<style>
+
+.main-app h1 {
+  font-family: "Nabla", cursive;
+  font-size: 100px;
+  margin-top: 100px;
+}
+
+.selectors {
+  display: flex;
+  justify-content: space-around;
+  width: 700px;
+  margin: 0 auto;
+}
+
+.result-block {
+  margin-top: 20px;
+  height: 70px;
+}
+
+.error-text {
+  color: #e00101;
+}
+
+.result-text {
+  font-family: "Nabla", cursive;
+  font-size: 30px;
+}
+
+</style>
